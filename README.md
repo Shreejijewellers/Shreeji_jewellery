@@ -93,7 +93,7 @@ The API serves the snapshot only in this local preview mode. Tests use `server/t
 
 ## Hostinger deployment
 
-Hostinger currently supports Node.js web apps across its hosting plans, and the Unlimited plan meets the requirements. Do not use static-only hosting: Express must serve the API, storefront and admin builds.
+On Hostinger web hosting, Node.js Web Apps are available on Business/Unlimited and cloud plans; the Unlimited plan meets the requirement. Do not use static-only hosting: Express must serve the API, storefront and admin builds.
 
 Use **Website → Add Website → Node.js web app**, then import the Git repository or upload an archive. For archive uploads, exclude `.git`, `node_modules`, `oldBase` and generated `server/public` output.
 
@@ -142,6 +142,8 @@ Set these in Hostinger's environment-variable storage, not in tracked files. Hos
 | `STORE_WHATSAPP_NUMBER` | International digits only, no `+` or spaces |
 
 Do not set `PORT`; Hostinger provides it. Do not set `VITE_API_ORIGIN` for production builds because both frontends call the same-origin `/api` path. `PUBLIC_ORIGIN` must be HTTPS in production, and it must not include a trailing slash or path.
+
+The current catalogue image URLs use Cloudinary cloud `dowxzfye6`. `CLOUDINARY_CLOUD_NAME` must match that cloud, and the unsigned upload preset must exist in the same cloud; otherwise catalogue validation rejects the images.
 
 ### MongoDB Atlas access
 
