@@ -25,6 +25,7 @@
     "build:client": "npm run build:workspace -w client",
     "build:admin": "npm run build:workspace -w admin",
     "migrate": "npm run migrate -w server",
+    "migrate:cloudinary": "npm run migrate:cloudinary -w server --",
     "preview:snapshot": "npm run preview:snapshot -w server",
     "test": "npm run test -w server"
   },

@@ -35,6 +35,14 @@ server/public/client/
 server/public/admin/
 server/preview/catalog.json
 
+handoff/ 
+atlas-credentials.env
+FINAL_SHREEJI_JEWELS_OWNER_HANDOFF.pdf
+FINAL_SHREEJI_JEWELS_OWNER_HANDOVER.pdf
+handoff.zip
+
+
+
 # Logs
 *.log
 npm-debug.log*

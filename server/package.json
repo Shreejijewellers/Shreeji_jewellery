@@ -8,6 +8,7 @@
     "build": "npm ci --include=dev",
     "start": "node src/server.js",
     "migrate": "node scripts/migrate.js",
+    "migrate:cloudinary": "node scripts/migrateCloudinary.js",
     "preview:snapshot": "node scripts/previewSnapshot.js",
     "test": "node --test test/*.test.mjs"
   },
