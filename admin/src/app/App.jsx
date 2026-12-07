@@ -153,6 +153,37 @@ export default function App() {
     }
   }
 
+  async function prepTaxonomyImage(kind, item, event) {
+    const input = event.currentTarget;
+    try {
+      const result = await uploadImage(event.target.files?.[0], 980, 1260, 0.82);
+      if (!result) return;
+      const label = kind === "categories" ? "category" : "collection";
+      const name =
+        item?.name ||
+        taxonomy.forms[kind] ||
+        (kind === "categories" ? "Category" : "Collection");
+      const image = { url: result.url, alt: `${name} ${label} image` };
+      if (item) {
+        const saved = await taxonomy.setImage(kind, item.id, image);
+        if (saved) toast("Image uploaded to Cloudinary.");
+      } else {
+        taxonomy.setNewImage(kind, image);
+        toast("Image uploaded to Cloudinary.");
+      }
+    } catch (error) {
+      setStatus("Image upload failed");
+      toast(error.message, 5000);
+    } finally {
+      input.value = "";
+    }
+  }
+
+  function removeTaxonomyImage(kind, item) {
+    if (item) return taxonomy.setImage(kind, item.id, null);
+    taxonomy.setNewImage(kind, null);
+  }
+
   function exportData() {
     const blob = new Blob([JSON.stringify(catalog, null, 2)], {
       type: "application/json",
@@ -236,12 +267,15 @@ export default function App() {
             title="Categories"
             items={categories}
             form={taxonomy.forms.categories}
+            newImage={taxonomy.newImages.categories}
             saving={saving}
             setForm={(value) => taxonomy.setForm("categories", value)}
             onAdd={(event) => taxonomy.add("categories", event)}
             onRename={(id, value) => taxonomy.rename("categories", id, value)}
             onToggle={(id) => taxonomy.toggle("categories", id)}
             onRemove={(id) => taxonomy.remove("categories", id)}
+            onUploadImage={(item, event) => prepTaxonomyImage("categories", item, event)}
+            onRemoveImage={(item) => removeTaxonomyImage("categories", item)}
           />
         )}
 
@@ -251,12 +285,15 @@ export default function App() {
             title="Collections"
             items={collections}
             form={taxonomy.forms.collections}
+            newImage={taxonomy.newImages.collections}
             saving={saving}
             setForm={(value) => taxonomy.setForm("collections", value)}
             onAdd={(event) => taxonomy.add("collections", event)}
             onRename={(id, value) => taxonomy.rename("collections", id, value)}
             onToggle={(id) => taxonomy.toggle("collections", id)}
             onRemove={(id) => taxonomy.remove("collections", id)}
+            onUploadImage={(item, event) => prepTaxonomyImage("collections", item, event)}
+            onRemoveImage={(item) => removeTaxonomyImage("collections", item)}
           />
         )}
 

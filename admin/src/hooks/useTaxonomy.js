@@ -4,9 +4,17 @@ import { uniqueId } from "../lib/ids.js";
 
 export function useTaxonomy({ catalog, mutateCatalogue, toast }) {
   const [forms, setForms] = useState({ categories: "", collections: "" });
+  const [newImages, setNewImages] = useState({
+    categories: null,
+    collections: null,
+  });
 
   function setForm(kind, value) {
     setForms((current) => ({ ...current, [kind]: value }));
+  }
+
+  function setNewImage(kind, image) {
+    setNewImages((current) => ({ ...current, [kind]: image }));
   }
 
   function usedByProducts(kind, item) {
@@ -42,19 +50,40 @@ export function useTaxonomy({ catalog, mutateCatalogue, toast }) {
       return toast("That name already exists.");
     const used = new Set(catalog[kind].map((item) => item.id));
     const id = uniqueId(base, used);
+    const uploaded = newImages[kind];
     const item = {
       id,
       name,
       slug: id,
       description: "",
-      image: null,
+      image: uploaded
+        ? {
+            ...uploaded,
+            alt: `${name} ${kind === "categories" ? "category" : "collection"} image`,
+          }
+        : null,
       published: true,
     };
     const saved = await mutateCatalogue(
       (candidate) => candidate[kind].push(item),
       `Added ${kind === "categories" ? "category" : "collection"}: ${name}`,
     );
-    if (saved) setForm(kind, "");
+    if (saved) {
+      setForm(kind, "");
+      setNewImage(kind, null);
+    }
+  }
+
+  async function setImage(kind, id, image) {
+    const item = catalog[kind].find((entry) => entry.id === id);
+    if (!item) return false;
+    return mutateCatalogue(
+      (candidate) => {
+        const target = candidate[kind].find((entry) => entry.id === id);
+        if (target) target.image = image;
+      },
+      `${image ? "Updated" : "Removed"} ${item.name} image`,
+    );
   }
 
   async function rename(kind, id, value) {
@@ -72,7 +101,11 @@ export function useTaxonomy({ catalog, mutateCatalogue, toast }) {
     await mutateCatalogue(
       (candidate) => {
         const target = candidate[kind].find((entry) => entry.id === id);
-        if (target) target.name = name;
+        if (!target) return;
+        const label = kind === "categories" ? "category" : "collection";
+        if (target.image?.alt === `${item.name} ${label} image`)
+          target.image.alt = `${name} ${label} image`;
+        target.name = name;
       },
       "Renamed to " + name,
     );
@@ -106,5 +139,15 @@ export function useTaxonomy({ catalog, mutateCatalogue, toast }) {
     );
   }
 
-  return { forms, setForm, add, rename, toggle, remove };
+  return {
+    forms,
+    newImages,
+    setForm,
+    setNewImage,
+    add,
+    rename,
+    setImage,
+    toggle,
+    remove,
+  };
 }
