@@ -5,7 +5,18 @@ import ProductGrid from "../components/catalogue/ProductGrid.jsx";
 import { Image } from "../components/common/Image.jsx";
 import { PROMISE_ITEMS } from "../app/constants.js";
 
+function newestFirst(a, b) {
+  return (
+    String(b.createdAt || "").localeCompare(String(a.createdAt || "")) ||
+    a.name.localeCompare(b.name)
+  );
+}
+
 function HomePage({ products, categories, collections, homepage, wishlist, wish }) {
+  const newArrivals = products.filter((p) => p.newArrival).sort(newestFirst);
+  const featured = products.filter((p) => p.featured).sort(newestFirst);
+  const trending = products.filter((p) => p.trending).sort(newestFirst);
+
   return (
     <>
       <Hero banners={homepage.banners} />
@@ -38,7 +49,7 @@ function HomePage({ products, categories, collections, homepage, wishlist, wish 
           </div>
         </section>
       )}
-      {products.some((p) => p.newArrival) && (
+      {newArrivals.length > 0 && (
         <section className="section alt">
           <div className="section-head reveal">
             <div>
@@ -50,7 +61,7 @@ function HomePage({ products, categories, collections, homepage, wishlist, wish 
             </a>
           </div>
           <ProductGrid
-            list={products.filter((p) => p.newArrival).slice(0, 8)}
+            list={newArrivals}
             categories={categories}
             wishlist={wishlist}
             wish={wish}
@@ -72,7 +83,7 @@ function HomePage({ products, categories, collections, homepage, wishlist, wish 
           </a>
         </div>
       </section>
-      {products.some((p) => p.featured) && (
+      {featured.length > 0 && (
         <section className="section">
           <div className="section-head reveal">
             <div>
@@ -81,14 +92,14 @@ function HomePage({ products, categories, collections, homepage, wishlist, wish 
             </div>
           </div>
           <ProductGrid
-            list={products.filter((p) => p.featured).slice(0, 8)}
+            list={featured}
             categories={categories}
             wishlist={wishlist}
             wish={wish}
           />
         </section>
       )}
-      {products.some((p) => p.trending) && (
+      {trending.length > 0 && (
         <section className="section alt">
           <div className="section-head reveal">
             <div>
@@ -100,7 +111,7 @@ function HomePage({ products, categories, collections, homepage, wishlist, wish 
             </a>
           </div>
           <ProductGrid
-            list={products.filter((p) => p.trending).slice(0, 4)}
+            list={trending}
             categories={categories}
             wishlist={wishlist}
             wish={wish}
