@@ -32,6 +32,7 @@ import { useEnquiry } from "../hooks/useEnquiry.js";
 
 export default function App({ catalog, path = "/", site = "", number = "", apiError = "" }) {
   const { products, categories, collections, homepage } = catalog;
+  const [route, setRoute] = useState(path);
   const [wishlist, setWishlist] = useState([]),
     [basket, setBasket] = useState([]),
     [notice, setNotice] = useState(apiError),
@@ -53,13 +54,14 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
     setWishlist,
     setBasket,
     setNotice,
+    setPath: setRoute,
     setQuery,
     setLimit,
   });
   useLoader({ setLoading });
   useEscapeClose({ menu, setMenu, setSearch, setAi });
   useScroll({ setScrolled });
-  useReveal({ query, path, limit, catalog });
+  useReveal({ query, path: route, limit, catalog });
   useBodyLock({ search, menu, ai });
   const { persist, wish, add } = useSelections({
     wishlist,
@@ -80,8 +82,8 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
     setAiInput,
     setAiLog,
   });
-  const product = path.startsWith("/products/")
-    ? products.find((p) => path === "/products/" + p.slug + "/")
+  const product = route.startsWith("/products/")
+    ? products.find((p) => route === "/products/" + p.slug + "/")
     : null;
   const waHref =
     (product &&
@@ -94,13 +96,13 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
     whatsappLink(number, "Hi Shreeji Jewellers, I need help choosing jewellery.") ||
     "/contact/";
   const category = categories.find(
-    (c) => path === "/categories/" + c.slug + "/",
+    (c) => route === "/categories/" + c.slug + "/",
   );
   const collection = collections.find(
-    (c) => path === "/collections/" + c.slug + "/",
+    (c) => route === "/collections/" + c.slug + "/",
   );
   let content;
-  if (path === "/")
+  if (route === "/")
     content = (
       <HomePage
         products={products}
@@ -117,7 +119,7 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         product={product}
         products={products}
         categories={categories}
-        path={path}
+        path={route}
         site={site}
         wishlist={wishlist}
         wish={wish}
@@ -130,7 +132,7 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         setNotice={setNotice}
       />
     );
-  else if (path === "/shop/" || category || collection)
+  else if (route === "/shop/" || category || collection)
     content = (
       <ShopPage
         products={products}
@@ -138,16 +140,15 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         collections={collections}
         category={category}
         collection={collection}
-        path={path}
+        path={route}
         query={query}
         limit={limit}
-        setQuery={setQuery}
         setLimit={setLimit}
         wishlist={wishlist}
         wish={wish}
       />
     );
-  else if (path === "/collections/")
+  else if (route === "/collections/")
     content = (
       <CollectionsPage
         products={products}
@@ -157,7 +158,7 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         wish={wish}
       />
     );
-  else if (path === "/wishlist/")
+  else if (route === "/wishlist/")
     content = (
       <WishlistPage
         products={products}
@@ -166,7 +167,7 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         wish={wish}
       />
     );
-  else if (path === "/enquiry/")
+  else if (route === "/enquiry/")
     content = (
       <EnquiryPage
         products={products}
@@ -177,9 +178,9 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
         setNotice={setNotice}
       />
     );
-  else if (path === "/about/")
+  else if (route === "/about/")
     content = <AboutPage homepage={homepage} />;
-  else if (path === "/contact/")
+  else if (route === "/contact/")
     content = <ContactPage number={number} setNotice={setNotice} />;
   else content = <NotFoundPage />;
   return (
@@ -192,7 +193,7 @@ export default function App({ catalog, path = "/", site = "", number = "", apiEr
       <AnnouncementBar />
       <Header
         scrolled={scrolled}
-        path={path}
+        path={route}
         category={category}
         collection={collection}
         wishlistLength={wishlist.length}

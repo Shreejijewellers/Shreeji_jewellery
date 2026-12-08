@@ -11,7 +11,6 @@ function ShopPage({
   path,
   query,
   limit,
-  setQuery,
   setLimit,
   wishlist,
   wish,
@@ -23,8 +22,7 @@ function ShopPage({
   const navigate = (nextPath, next) => {
     const search = next.toString();
     window.history.pushState({}, "", nextPath + (search ? "?" + search : ""));
-    setQuery(search ? "?" + search : "");
-    setLimit(12);
+    window.dispatchEvent(new Event("popstate"));
   };
   const setCategory = (id) => {
     const next = new URLSearchParams(query);

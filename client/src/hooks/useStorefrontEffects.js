@@ -7,6 +7,7 @@ export function useSelectionRestore({
   setWishlist,
   setBasket,
   setNotice,
+  setPath,
   setQuery,
   setLimit,
 }) {
@@ -20,6 +21,7 @@ export function useSelectionRestore({
     setBasket(saved.basket);
     setNotice(apiError || saved.notice);
     const change = () => {
+      setPath(window.location.pathname);
       setQuery(window.location.search);
       setLimit(12);
     };

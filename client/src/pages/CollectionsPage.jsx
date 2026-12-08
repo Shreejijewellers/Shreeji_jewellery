@@ -43,7 +43,7 @@ function CollectionsPage({ products, categories, collections, wishlist, wish }) 
             </a>
           </div>
           <ProductGrid
-            list={products.slice(0, 8)}
+            list={products}
             categories={categories}
             wishlist={wishlist}
             wish={wish}
